@@ -8,15 +8,18 @@
 
 Endpoint: `GET /invoices/ksef/{ksefNumber}`
 
-Zwraca `InvoiceContent` (tekst XML + opcjonalny hash).
+Zwraca `InvoiceContent` (tekst XML oraz opcjonalne metadane z nagłówków odpowiedzi).
 
-Hash (jeśli jest zwracany) jest pobierany z nagłówka `x-ms-meta-hash`.
+Metadane (jeśli są zwracane przez API) są pobierane z nagłówków:
+- `sha256_base64` ← `x-ms-meta-hash`
+- `acquisition_date` ← `x-ms-meta-acquisition-date`
+- `permanent_storage_date` ← `x-ms-meta-permanent-storage-date`
 
 ## `get_invoice_bytes(ksef_number, access_token)`
 
 Endpoint: `GET /invoices/ksef/{ksefNumber}`
 
-Zwraca `BinaryContent` (bytes + opcjonalny hash).
+Zwraca `BinaryContent` (bytes oraz te same opcjonalne pola `sha256_base64`, `acquisition_date` i `permanent_storage_date`; wariant `get_invoice_bytes_limited(..., max_bytes=...)` dodatkowo egzekwuje limit rozmiaru odpowiedzi).
 
 ## `query_invoice_metadata(request_payload, access_token, page_offset=None, page_size=None, sort_order=None)`
 

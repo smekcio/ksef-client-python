@@ -619,7 +619,8 @@ Options:
 
 Uwagi:
 - `--out` moze wskazywac plik albo katalog,
-- sciezka bez rozszerzenia jest traktowana jako plik (np. `./out/invoice`).
+- sciezka bez rozszerzenia jest traktowana jako plik (np. `./out/invoice`),
+- w odpowiedzi komendy zwracane sa takze pola `sha256_base64`, `acquisition_date` oraz `permanent_storage_date` (z naglowkow `x-ms-meta-*`, pusty ciag znakow gdy brak naglowka).
 
 ## `ksef send online`
 

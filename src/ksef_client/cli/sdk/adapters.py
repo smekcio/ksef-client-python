@@ -1360,22 +1360,26 @@ def download_invoice(
     out_path = _resolve_output_path(out, default_filename=f"{ksef_number}{suffix}")
 
     with create_client(base_url, access_token=access_token) as client:
+        downloaded: Any
         if as_format == "xml":
-            xml_invoice = client.invoices.get_invoice(ksef_number, access_token=access_token)
-            content: bytes = xml_invoice.content.encode("utf-8")
-            hash_value = xml_invoice.sha256_base64 or ""
+            downloaded = client.invoices.get_invoice(ksef_number, access_token=access_token)
+            content: bytes = downloaded.content.encode("utf-8")
         else:
-            binary_invoice = client.invoices.get_invoice_bytes(
+            downloaded = client.invoices.get_invoice_bytes(
                 ksef_number, access_token=access_token
             )
-            content = binary_invoice.content
-            hash_value = binary_invoice.sha256_base64 or ""
+            content = downloaded.content
+        hash_value = downloaded.sha256_base64 or ""
+        acquisition_date = getattr(downloaded, "acquisition_date", None) or ""
+        permanent_storage_date = getattr(downloaded, "permanent_storage_date", None) or ""
 
     saved_path = _save_bytes(out_path, content, overwrite=overwrite)
     return {
         "ksef_number": ksef_number,
         "path": str(saved_path),
         "sha256_base64": hash_value,
+        "acquisition_date": acquisition_date,
+        "permanent_storage_date": permanent_storage_date,
         "bytes": len(content),
     }
 

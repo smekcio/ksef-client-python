@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any, cast
 
 from .._json_bounds import check_json_structure
 from ..config import KsefClientOptions
+from ..http import HttpResponse
 from ..invoice_range_search import (
     AsyncInvoiceMetadataRangeSearch,
     InvoiceMetadataRangeSearch,
@@ -62,6 +63,35 @@ if TYPE_CHECKING:
 
 _OFFSET_SUFFIX_RE = re.compile(r"(?:Z|[+-]\d{2}:?\d{2})$")
 INVOICE_QUERY_MAX_RANGE_DAYS = 100
+
+
+def _invoice_response_headers(response: HttpResponse) -> tuple[str | None, str | None, str | None]:
+    headers = response.headers
+    return (
+        headers.get("x-ms-meta-hash"),
+        headers.get("x-ms-meta-acquisition-date"),
+        headers.get("x-ms-meta-permanent-storage-date"),
+    )
+
+
+def _binary_content_from_response(response: HttpResponse) -> BinaryContent:
+    sha256_base64, acquisition_date, permanent_storage_date = _invoice_response_headers(response)
+    return BinaryContent(
+        content=response.content,
+        sha256_base64=sha256_base64,
+        acquisition_date=acquisition_date,
+        permanent_storage_date=permanent_storage_date,
+    )
+
+
+def _invoice_content_from_response(response: HttpResponse) -> InvoiceContent:
+    sha256_base64, acquisition_date, permanent_storage_date = _invoice_response_headers(response)
+    return InvoiceContent(
+        content=response.content.decode("utf-8"),
+        sha256_base64=sha256_base64,
+        acquisition_date=acquisition_date,
+        permanent_storage_date=permanent_storage_date,
+    )
 
 
 class _SerializedInvoicePayload(dict[str, Any]):
@@ -330,9 +360,7 @@ class InvoicesClient(BaseApiClient):
             expected_status={200},
             max_bytes=max_bytes,
         )
-        return BinaryContent(
-            content=response.content, sha256_base64=response.headers.get("x-ms-meta-hash")
-        )
+        return _binary_content_from_response(response)
 
     def _query_invoice_metadata_observation_page(
         self,
@@ -461,10 +489,7 @@ class InvoicesClient(BaseApiClient):
             headers={"Accept": "application/xml"},
             access_token=access_token,
         )
-        return InvoiceContent(
-            content=response.content.decode("utf-8"),
-            sha256_base64=response.headers.get("x-ms-meta-hash"),
-        )
+        return _invoice_content_from_response(response)
 
     def get_invoice_bytes(
         self, ksef_number: str, *, access_token: str | None = None
@@ -475,10 +500,7 @@ class InvoicesClient(BaseApiClient):
             headers={"Accept": "application/xml"},
             access_token=access_token,
         )
-        return BinaryContent(
-            content=response.content,
-            sha256_base64=response.headers.get("x-ms-meta-hash"),
-        )
+        return _binary_content_from_response(response)
 
     def query_invoice_metadata(
         self,
@@ -819,9 +841,7 @@ class AsyncInvoicesClient(AsyncBaseApiClient):
             expected_status={200},
             max_bytes=max_bytes,
         )
-        return BinaryContent(
-            content=response.content, sha256_base64=response.headers.get("x-ms-meta-hash")
-        )
+        return _binary_content_from_response(response)
 
     async def _query_invoice_metadata_observation_page(
         self,
@@ -948,10 +968,7 @@ class AsyncInvoicesClient(AsyncBaseApiClient):
             headers={"Accept": "application/xml"},
             access_token=access_token,
         )
-        return InvoiceContent(
-            content=response.content.decode("utf-8"),
-            sha256_base64=response.headers.get("x-ms-meta-hash"),
-        )
+        return _invoice_content_from_response(response)
 
     async def get_invoice_bytes(
         self, ksef_number: str, *, access_token: str | None = None
@@ -962,10 +979,7 @@ class AsyncInvoicesClient(AsyncBaseApiClient):
             headers={"Accept": "application/xml"},
             access_token=access_token,
         )
-        return BinaryContent(
-            content=response.content,
-            sha256_base64=response.headers.get("x-ms-meta-hash"),
-        )
+        return _binary_content_from_response(response)
 
     async def query_invoice_metadata(
         self,

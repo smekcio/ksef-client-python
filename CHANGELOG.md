@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### KSeF API 2.10.1
+- Zaktualizowano `specs/ksef-openapi.snapshot.json` do wersji KSeF API `2.10.1` oraz zweryfikowano brak nowych/usuniętych endpointów, modeli OpenAPI i kodów `exceptionCode`.
+- Rozszerzono `InvoiceContent` i `BinaryContent` (`models.py` / `models.pyi`) oraz metody pobierania faktur w `InvoicesClient` i `AsyncInvoicesClient` (`get_invoice`, `get_invoice_bytes`, `get_invoice_bytes_limited`) o obsługę nagłówków `x-ms-meta-acquisition-date` (`acquisition_date`) i `x-ms-meta-permanent-storage-date` (`permanent_storage_date`).
+- Rozszerzono adapter CLI `download_invoice` o zwracanie pól `acquisition_date` i `permanent_storage_date` oraz zaktualizowano testy kontraktowe i dokumentację (w tym doprecyzowanie `minItems`/`maxItems` dla `CollectiveIdentifierInvoicesQueryRequest` oraz formatu tabel 429 w OpenAPI).
+
 ### Durable XML synchronization
 
 * Added sync/async document synchronization, a public transactional SQLite adapter,

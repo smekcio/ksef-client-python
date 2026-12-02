@@ -150,9 +150,14 @@ def test_collective_identifier_invoice_limits_match_the_contract() -> None:
         MAX_INVOICES_PER_IDENTIFIER,
     )
 
-    query_description = SCHEMAS["CollectiveIdentifierInvoicesQueryRequest"]["properties"][
+    query_property = SCHEMAS["CollectiveIdentifierInvoicesQueryRequest"]["properties"][
         "collectiveIdentifierNumbers"
-    ]["description"]
+    ]
+    assert (query_property["minItems"], query_property["maxItems"]) == (
+        1,
+        MAX_IDENTIFIERS_PER_INVOICES_QUERY,
+    )
+    query_description = query_property["description"]
     assert str(MAX_IDENTIFIERS_PER_INVOICES_QUERY) in query_description, query_description
 
     per_invoice_description = SCHEMAS["CollectiveIdentifierInvoice"]["properties"]["ksefNumber"][
