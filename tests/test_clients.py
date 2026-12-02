@@ -119,7 +119,17 @@ def _export_payload() -> Any:
 
 class ClientsTests(unittest.TestCase):
     def setUp(self):
-        self.response = HttpResponse(200, httpx.Headers({"x-ms-meta-hash": "hash"}), b"<xml/>")
+        self.response = HttpResponse(
+            200,
+            httpx.Headers(
+                {
+                    "x-ms-meta-hash": "hash",
+                    "x-ms-meta-acquisition-date": "2026-12-01T10:15:30Z",
+                    "x-ms-meta-permanent-storage-date": "2026-12-01T10:16:00Z",
+                }
+            ),
+            b"<xml/>",
+        )
         self.http = DummyHttp(self.response)
 
     def test_auth_client(self):
@@ -348,10 +358,38 @@ class ClientsTests(unittest.TestCase):
             patch.object(client, "_request_model", Mock(return_value=object())) as request_model,
             patch.object(client, "_request_bytes", Mock(return_value=b"bytes")),
         ):
-            self.assertEqual(client.get_invoice("ksef", access_token="token").sha256_base64, "hash")
-            self.assertEqual(
-                client.get_invoice_bytes("ksef", access_token="token").sha256_base64, "hash"
+            invoice = client.get_invoice("ksef", access_token="token")
+            self.assertEqual(invoice.sha256_base64, "hash")
+            self.assertEqual(invoice.acquisition_date, "2026-12-01T10:15:30Z")
+            self.assertEqual(invoice.permanent_storage_date, "2026-12-01T10:16:00Z")
+
+            invoice_bytes = client.get_invoice_bytes("ksef", access_token="token")
+            self.assertEqual(invoice_bytes.sha256_base64, "hash")
+            self.assertEqual(invoice_bytes.acquisition_date, "2026-12-01T10:15:30Z")
+            self.assertEqual(invoice_bytes.permanent_storage_date, "2026-12-01T10:16:00Z")
+
+            limited_bytes = client.get_invoice_bytes_limited(
+                "1111111111-20261201-010203040506-3A", max_bytes=64, access_token="token"
             )
+            self.assertEqual(limited_bytes.sha256_base64, "hash")
+            self.assertEqual(limited_bytes.acquisition_date, "2026-12-01T10:15:30Z")
+            self.assertEqual(limited_bytes.permanent_storage_date, "2026-12-01T10:16:00Z")
+
+            empty_client = InvoicesClient(DummyHttp(HttpResponse(200, httpx.Headers(), b"<xml/>")))
+            empty_invoice = empty_client.get_invoice("ksef", access_token="token")
+            self.assertIsNone(empty_invoice.sha256_base64)
+            self.assertIsNone(empty_invoice.acquisition_date)
+            self.assertIsNone(empty_invoice.permanent_storage_date)
+            empty_bytes = empty_client.get_invoice_bytes("ksef", access_token="token")
+            self.assertIsNone(empty_bytes.sha256_base64)
+            self.assertIsNone(empty_bytes.acquisition_date)
+            self.assertIsNone(empty_bytes.permanent_storage_date)
+            empty_limited = empty_client.get_invoice_bytes_limited(
+                "1111111111-20261201-010203040506-3A", max_bytes=64, access_token="token"
+            )
+            self.assertIsNone(empty_limited.sha256_base64)
+            self.assertIsNone(empty_limited.acquisition_date)
+            self.assertIsNone(empty_limited.permanent_storage_date)
             client.query_invoice_metadata(
                 _query_payload(),
                 access_token="token",
@@ -888,7 +926,17 @@ class ClientsTests(unittest.TestCase):
 
 class AsyncClientsTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
-        self.response = HttpResponse(200, httpx.Headers({"x-ms-meta-hash": "hash"}), b"<xml/>")
+        self.response = HttpResponse(
+            200,
+            httpx.Headers(
+                {
+                    "x-ms-meta-hash": "hash",
+                    "x-ms-meta-acquisition-date": "2026-12-01T10:15:30Z",
+                    "x-ms-meta-permanent-storage-date": "2026-12-01T10:16:00Z",
+                }
+            ),
+            b"<xml/>",
+        )
         self.http = DummyAsyncHttp(self.response)
 
     async def test_async_auth_client(self):
@@ -1002,8 +1050,40 @@ class AsyncClientsTests(unittest.IsolatedAsyncioTestCase):
             ) as request_model,
             patch.object(invoices, "_request_bytes", AsyncMock(return_value=b"bytes")),
         ):
-            await invoices.get_invoice("ksef", access_token="token")
-            await invoices.get_invoice_bytes("ksef", access_token="token")
+            invoice = await invoices.get_invoice("ksef", access_token="token")
+            self.assertEqual(invoice.sha256_base64, "hash")
+            self.assertEqual(invoice.acquisition_date, "2026-12-01T10:15:30Z")
+            self.assertEqual(invoice.permanent_storage_date, "2026-12-01T10:16:00Z")
+
+            invoice_bytes = await invoices.get_invoice_bytes("ksef", access_token="token")
+            self.assertEqual(invoice_bytes.sha256_base64, "hash")
+            self.assertEqual(invoice_bytes.acquisition_date, "2026-12-01T10:15:30Z")
+            self.assertEqual(invoice_bytes.permanent_storage_date, "2026-12-01T10:16:00Z")
+
+            limited_bytes = await invoices.get_invoice_bytes_limited(
+                "1111111111-20261201-010203040506-3A", max_bytes=64, access_token="token"
+            )
+            self.assertEqual(limited_bytes.sha256_base64, "hash")
+            self.assertEqual(limited_bytes.acquisition_date, "2026-12-01T10:15:30Z")
+            self.assertEqual(limited_bytes.permanent_storage_date, "2026-12-01T10:16:00Z")
+
+            empty_invoices = AsyncInvoicesClient(
+                DummyAsyncHttp(HttpResponse(200, httpx.Headers(), b"<xml/>"))
+            )
+            empty_invoice = await empty_invoices.get_invoice("ksef", access_token="token")
+            self.assertIsNone(empty_invoice.sha256_base64)
+            self.assertIsNone(empty_invoice.acquisition_date)
+            self.assertIsNone(empty_invoice.permanent_storage_date)
+            empty_bytes = await empty_invoices.get_invoice_bytes("ksef", access_token="token")
+            self.assertIsNone(empty_bytes.sha256_base64)
+            self.assertIsNone(empty_bytes.acquisition_date)
+            self.assertIsNone(empty_bytes.permanent_storage_date)
+            empty_limited = await empty_invoices.get_invoice_bytes_limited(
+                "1111111111-20261201-010203040506-3A", max_bytes=64, access_token="token"
+            )
+            self.assertIsNone(empty_limited.sha256_base64)
+            self.assertIsNone(empty_limited.acquisition_date)
+            self.assertIsNone(empty_limited.permanent_storage_date)
             await invoices.query_invoice_metadata(_query_payload(), access_token="token")
             await invoices.query_invoice_metadata_by_date_range(
                 subject_type="Subject1",

@@ -87,12 +87,16 @@ class FileMetadata:
 class InvoiceContent:
     content: str = field(repr=False)
     sha256_base64: str | None = None
+    acquisition_date: str | None = None
+    permanent_storage_date: str | None = None
 
 
 @dataclass(frozen=True)
 class BinaryContent:
     content: bytes = field(repr=False)
     sha256_base64: str | None = None
+    acquisition_date: str | None = None
+    permanent_storage_date: str | None = None
 
 
 @dataclass(frozen=True)

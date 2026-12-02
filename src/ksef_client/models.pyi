@@ -330,6 +330,8 @@ from .openapi_models import (
 class BinaryContent:
     content: bytes
     sha256_base64: str | None = None
+    acquisition_date: str | None = None
+    permanent_storage_date: str | None = None
 
 
 @_dataclass(frozen=True)
@@ -342,6 +344,8 @@ class FileMetadata:
 class InvoiceContent:
     content: str
     sha256_base64: str | None = None
+    acquisition_date: str | None = None
+    permanent_storage_date: str | None = None
 
 
 @_dataclass(frozen=True)

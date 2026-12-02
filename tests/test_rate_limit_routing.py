@@ -41,7 +41,8 @@ def _snapshot_routes():
                 continue
             description = operation["responses"]["429"]["description"]
             match = re.search(
-                r"\*\*Limity liczby żądań\*\*\s*\|[^\n]*\|\s*([A-Za-z][A-Za-z0-9]*|-)\s*$",
+                r"\*\*Limity liczby żądań\*\*\s*\|[^\n]*\|\s*"
+                r"([A-Za-z][A-Za-z0-9]*|-)\s*(?:\|\s*)?$",
                 description,
                 re.M,
             )

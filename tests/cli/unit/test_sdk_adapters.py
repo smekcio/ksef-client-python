@@ -443,7 +443,12 @@ def test_download_invoice_xml_success(monkeypatch, tmp_path) -> None:
     class _Invoices:
         def get_invoice(self, ksef_number, access_token):
             _ = (ksef_number, access_token)
-            return SimpleNamespace(content="<faktura/>", sha256_base64="hash")
+            return SimpleNamespace(
+                content="<faktura/>",
+                sha256_base64="hash",
+                acquisition_date="2026-12-01T10:15:30Z",
+                permanent_storage_date="2026-12-01T10:16:00Z",
+            )
 
     monkeypatch.setattr(adapters, "get_tokens", lambda profile: ("acc", "ref"))
     monkeypatch.setattr(
@@ -462,6 +467,8 @@ def test_download_invoice_xml_success(monkeypatch, tmp_path) -> None:
     )
 
     assert result["ksef_number"] == "KSEF-1"
+    assert result["acquisition_date"] == "2026-12-01T10:15:30Z"
+    assert result["permanent_storage_date"] == "2026-12-01T10:16:00Z"
     assert (tmp_path / "invoice.xml").read_text(encoding="utf-8") == "<faktura/>"
 
 
@@ -2665,6 +2672,68 @@ def test_download_invoice_rejects_unsupported_format(monkeypatch) -> None:
             overwrite=False,
         )
     assert exc.value.code == ExitCode.VALIDATION_ERROR
+
+
+def test_download_invoice_metadata_dates_for_bytes_and_missing(monkeypatch, tmp_path) -> None:
+    class _Invoices:
+        def get_invoice_bytes(self, ksef_number, access_token):
+            _ = access_token
+            if ksef_number == "KSEF-WITH-DATES":
+                return SimpleNamespace(
+                    content=b"<faktura/>",
+                    sha256_base64="hashb",
+                    acquisition_date="2026-12-01T10:15:30Z",
+                    permanent_storage_date="2026-12-01T10:16:00Z",
+                )
+            return SimpleNamespace(
+                content=b"<faktura/>",
+                sha256_base64="hashb",
+                acquisition_date=None,
+                permanent_storage_date=None,
+            )
+
+        def get_invoice(self, ksef_number, access_token):
+            _ = (ksef_number, access_token)
+            return SimpleNamespace(content="<faktura/>", sha256_base64="hash")
+
+    monkeypatch.setattr(adapters, "get_tokens", lambda profile: ("acc", "ref"))
+    monkeypatch.setattr(
+        adapters,
+        "create_client",
+        lambda base_url, access_token=None: _FakeClient(invoices=_Invoices()),
+    )
+
+    with_dates = adapters.download_invoice(
+        profile="demo",
+        base_url="https://example.invalid",
+        ksef_number="KSEF-WITH-DATES",
+        out=str(tmp_path / "with-dates.xml"),
+        as_format="bytes",
+        overwrite=False,
+    )
+    none_dates = adapters.download_invoice(
+        profile="demo",
+        base_url="https://example.invalid",
+        ksef_number="KSEF-NONE-DATES",
+        out=str(tmp_path / "none-dates.xml"),
+        as_format="bytes",
+        overwrite=False,
+    )
+    missing_dates = adapters.download_invoice(
+        profile="demo",
+        base_url="https://example.invalid",
+        ksef_number="KSEF-MISSING-DATES",
+        out=str(tmp_path / "missing-dates.xml"),
+        as_format="xml",
+        overwrite=False,
+    )
+
+    assert with_dates["acquisition_date"] == "2026-12-01T10:15:30Z"
+    assert with_dates["permanent_storage_date"] == "2026-12-01T10:16:00Z"
+    assert none_dates["acquisition_date"] == ""
+    assert none_dates["permanent_storage_date"] == ""
+    assert missing_dates["acquisition_date"] == ""
+    assert missing_dates["permanent_storage_date"] == ""
 
 
 def test_get_upo_by_ksef_and_upo_ref(monkeypatch, tmp_path) -> None:

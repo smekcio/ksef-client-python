@@ -85,7 +85,7 @@ class ErrorCode(str, Enum):
 
 
 class KsefExceptionCode(IntEnum):
-    """Kody ``exceptionCode`` z KSeF API 2.10.0 (snapshot OpenAPI).
+    """Kody ``exceptionCode`` z KSeF API 2.10.1 (snapshot OpenAPI).
 
     Pełny zbiór kodów jest wymuszany testem. Kody spoza enumy pozostają
     dostępne jako ``int`` w :attr:`KsefApiError.exception_codes`.

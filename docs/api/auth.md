@@ -86,7 +86,7 @@ Do automatycznego odświeżania użyj `TokenManager`/`AuthenticatedClient` — p
 [token-manager.md](../token-manager.md).
 
 
-## Rewizja 2 (KSeF API 2.10.0)
+## Rewizja 2 (KSeF API 2.10.x)
 
 - `get_active_sessions_rev2(...)` korzysta z `GET /auth/sessions/rev2`
   i przyjmuje te same parametry paginacji co dotychczasowa metoda.
@@ -97,4 +97,4 @@ Do automatycznego odświeżania użyj `TokenManager`/`AuthenticatedClient` — p
 - W `Ksef` i `AsyncKsef` ustaw `KsefClientOptions(..., auth_status_rev2=True)`,
   aby korzystać z rev2 także podczas oczekiwania na uwierzytelnienie.
   Użyj tych samych opcji przy wznowieniu operacji. Domyślnie fasada używa
-  dotychczasowej ścieżki, zgodnej z KSeF 2.9.0.
+  dotychczasowej ścieżki (`auth_status_rev2=False`).

@@ -40,10 +40,11 @@ samym adresem API. Jeśli starsza sesja nie ma tego powiązania, zaloguj się
 ponownie oryginalnym tokenem przed jego unieważnieniem.
 
 
-## Operacje rev2 (KSeF API 2.10.0)
+## Operacje rev2 (KSeF API 2.10.x)
 
-Metody są dostępne na klientach sync i async. Środowiska, na których działa
-KSeF API 2.9.0, nadal korzystają z metod opisanych wyżej.
+Metody są dostępne na klientach sync i async. Operacje tokenów `rev2` działają
+na TEST, natomiast na DEMO i PROD zostaną uruchomione odpowiednio 30.12.2026
+i 01.01.2027 — do tego czasu środowiska te korzystają z metod opisanych wyżej.
 
 | Metoda | Operacja |
 | --- | --- |
