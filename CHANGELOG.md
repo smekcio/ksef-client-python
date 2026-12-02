@@ -600,6 +600,17 @@
   enforces per pre-encryption part; `build_zip` sanitises entry names like `build_tar_gz`, and both
   readers reject duplicate entry names instead of silently dropping content
 
+## 0.28.0 (2026-12-02)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### Changes
+* feat: wsparcie KSeF API 2.10.1 i metadanych dat pobieranych faktur by @smekcio in https://github.com/smekcio/ksef-client-python/pull/142
+
+
+**Full Changelog**: https://github.com/smekcio/ksef-client-python/compare/v0.27.0...v0.28.0
+
 ## 0.27.0 (2026-11-21)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->
